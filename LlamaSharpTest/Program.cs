@@ -34,112 +34,13 @@ InferenceParams inferenceParams = new InferenceParams()
 };
 
 Console.ForegroundColor = ConsoleColor.Yellow;
-Console.Write("The chat session has started.\nUser: ");
-Console.ForegroundColor = ConsoleColor.Green;
-string userInput = Console.ReadLine() ?? "";
+Console.WriteLine("The chat session has started");
 
-while (userInput != "exit")
-{
-    StringBuilder sb = new StringBuilder();
+var orchestrator = new Orchestrator(session, inferenceParams);
 
-    int bracerParity = 0;
-    bool sawOpen = false;
-
-    await foreach ( // Generate the response streamingly.
-        var text
-        in session.ChatAsync(
-            new ChatHistory.Message(AuthorRole.User, userInput),
-            inferenceParams))
-    {
-        bracerParity += text.Count('{');
-        bracerParity -= text.Count('}');
-
-        if(!sawOpen)
-        {
-            sawOpen = text.Contains("{");
-        }
-
-        sb.Append(text);
-
-        if(bracerParity == 0 && sawOpen)
-        {
-            break;
-        }
-    }
-
-
-    Console.ForegroundColor = ConsoleColor.White;
-
-    var rawOut = sb.ToString();
-
-    var start = rawOut.IndexOf('{');
-    var end = rawOut.LastIndexOf('}');
-
-    if (start != -1 && end != -1)
-    {
-        rawOut = rawOut.Substring(start, (end - start) +1);
-    }
-
-    JsonDocument doc = null;
-    try
-    {
-        doc = JsonDocument.Parse(rawOut);
-    }
-    catch(Exception)
-    {
-        // LLM did not output pure json
-        Console.WriteLine(sb.ToString());
-    }
-
-    if(doc?.RootElement.TryGetProperty("type",out var type) ?? false)
-    {
-        if(type.GetString() == "final")
-        {
-            if(doc.RootElement.TryGetProperty("content", out var content))
-            {
-                Console.WriteLine(content);
-            }
-        }
-        else if(type.GetString()=="tool_call")
-        {
-            var call = doc.RootElement.Deserialize<ToolCall>(new JsonSerializerOptions()
-            {
-                PropertyNameCaseInsensitive = true
-            });
-
-
-            if(call?.Name == "roll_dice")
-            {
-                var roll = Random.Shared.Next(1, 7) +
-                Random.Shared.Next(1, 7);
-
-                var stat = call?.Arguments["stat"];
-
-                if(stat is int i)
-                {
-                    roll += i;
-                }
-                else if(stat is string str)
-                {
-                    if(int.TryParse( str, out var i2))
-                    {
-                        roll += i2;
-                    }
-                }
-
-                session.AddAssistantMessage(
-                    $"Tool result from roll_dice: {{\"roll\": {roll}}}");
-            }
-        }
-    }
+await orchestrator.RunMainLoop(() => {
 
     Console.ForegroundColor = ConsoleColor.Green;
-    userInput = Console.ReadLine() ?? "";
-    
-}
-
-class ToolCall
-{
-    public string Name { get; set; }
-    public Dictionary<string,object> Arguments { get; set; }
-}
+    Console.Write("User:");
+    return Console.ReadLine() ?? "";
+});
