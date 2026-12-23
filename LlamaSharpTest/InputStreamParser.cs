@@ -1,4 +1,5 @@
-﻿using System;
+﻿using CommunityToolkit.HighPerformance.Buffers;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
@@ -13,55 +14,34 @@ namespace LlamaSharpTest
         private List<ICommand> _commands = new List<ICommand>();
         public IReadOnlyCollection<ICommand> Commands => _commands.AsReadOnly();
 
-        public StringBuilder _sb = new StringBuilder();
-
-        private bool _seenOpen = false;
-        private int _opens = 0;
-        private int _closes = 0;
+        private StringBuilder _sb = new StringBuilder();
 
         public void Append(string text)
         {
-            // TODO: Brittle
-            _opens += text.Count('{');
-            _closes += text.Count('}');
-
             _sb.Append(text);
+            var raw = _sb.ToString();
+            var start = raw.IndexOf('{');
 
-            if(!_seenOpen)
+            if(start != -1)
             {
-                _seenOpen = text.Contains('{');
+                raw = raw.Substring(start);
             }
 
-            Stop = _seenOpen && _opens == _closes;
-
-            if(Stop)
-            {
-                _commands = Parse(_sb.ToString()).ToList();
-            }
-        }
-        internal IEnumerable<ICommand> Parse(string str)
-        {
-            // TODO: Brittle
-            var start = str.IndexOf('{');
-            var end = str.LastIndexOf('}');
-
-            if (start != -1 && end != -1)
-            {
-                str = str.Substring(start, (end - start) + 1);
-            }
-
-            JsonDocument doc = null;
             try
             {
-                doc = JsonDocument.Parse(str);
-            }
-            catch (Exception)
-            {
-                // LLM did not output pure json
-                Console.WriteLine("INCOMPREHENSIBLE OUTPUT:" + str);
-                yield break;
-            }
 
+                using var doc = JsonDocument.Parse(raw);
+
+                Stop = true;
+                _commands = Parse(doc).ToList();
+            }
+            catch (JsonException)
+            {
+                // Not complete or not valid JSON yet.
+            }
+        }
+        internal IEnumerable<ICommand> Parse(JsonDocument doc)
+        {
             if (doc?.RootElement.TryGetProperty("type", out var type) ?? false)
             {
                 if (type.GetString() == "final")
