@@ -70,18 +70,26 @@ while (userInput != "exit")
 
     Console.ForegroundColor = ConsoleColor.White;
 
+    var rawOut = sb.ToString();
+
+    var start = rawOut.IndexOf('{');
+    var end = rawOut.LastIndexOf('}');
+
+    if (start != -1 && end != -1)
+    {
+        rawOut = rawOut.Substring(start, (end - start) +1);
+    }
 
     JsonDocument doc = null;
     try
     {
-        doc = JsonDocument.Parse(sb.ToString());
+        doc = JsonDocument.Parse(rawOut);
     }
     catch(Exception)
     {
         // LLM did not output pure json
         Console.WriteLine(sb.ToString());
-    } 
-    bool gatherUserInput = false;
+    }
 
     if(doc?.RootElement.TryGetProperty("type",out var type) ?? false)
     {
@@ -91,8 +99,6 @@ while (userInput != "exit")
             {
                 Console.WriteLine(content);
             }
-            gatherUserInput = true;
-
         }
         else if(type.GetString()=="tool_call")
         {
@@ -121,17 +127,15 @@ while (userInput != "exit")
                     }
                 }
 
-                // TODO Set input better nd more extensibly, maybe with some json
-                userInput = "Dice rolled " + roll;
+                session.AddAssistantMessage(
+                    $"Tool result from roll_dice: {{\"roll\": {roll}}}");
             }
         }
     }
 
-    if (gatherUserInput)
-    {
-        Console.ForegroundColor = ConsoleColor.Green;
-        userInput = Console.ReadLine() ?? "";
-    }
+    Console.ForegroundColor = ConsoleColor.Green;
+    userInput = Console.ReadLine() ?? "";
+    
 }
 
 class ToolCall
