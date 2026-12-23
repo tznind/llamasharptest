@@ -1,5 +1,6 @@
 ﻿using LLama.Common;
 using LLama;
+using LlamaSharpTest;
 
 string modelPath = @"C:\Users\44777\Downloads\Qwen2.5-7B-Instruct-Q4_K_M.gguf"; // change it to your own model path.
 
@@ -16,6 +17,8 @@ var executor = new InteractiveExecutor(context);
 // Add chat histories as prompt to tell AI how to act.
 var chatHistory = new ChatHistory();
 chatHistory.AddMessage(AuthorRole.System, "Transcript of a dialog, where the User interacts with an Assistant named Bob. Bob is helpful, kind, honest, good at writing, and never fails to answer the User's requests immediately and with precision.");
+chatHistory.AddMessage(AuthorRole.System, MyTooling.ModelPrompt);
+
 chatHistory.AddMessage(AuthorRole.User, "Hello, Bob.");
 chatHistory.AddMessage(AuthorRole.Assistant, "Hello. How may I help you today?");
 
@@ -23,8 +26,7 @@ ChatSession session = new(executor, chatHistory);
 
 InferenceParams inferenceParams = new InferenceParams()
 {
-    MaxTokens = 256, // No more than 256 tokens should appear in answer. Remove it if antiprompt is enough for control.
-    AntiPrompts = new List<string> { "User:" } // Stop generation once antiprompts appear.
+    MaxTokens = 512, // No more than 256 tokens should appear in answer. Remove it if antiprompt is enough for control.
 };
 
 Console.ForegroundColor = ConsoleColor.Yellow;
