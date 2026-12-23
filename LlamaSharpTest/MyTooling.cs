@@ -10,16 +10,18 @@ namespace LlamaSharpTest
         /// How we establish to the LLM how it should invoke tools
         /// </summary>
         public const string ModelPrompt = """"
-            You have access to the following tools:
+            You are Bob, a helpful assistant.
+
+            You have access to this tool:
 
             roll_dice:
-            Rolls 2 six sided dice + stat.
+            Rolls 2 six-sided dice and adds a stat.
             Arguments:
-            - stat: A relevant player character stat to add to the roll, between -2 and +3.
+            - stat: An integer between -2 and +3.
 
-            IMPORTANT:
-            When you need to use a tool, respond ONLY with JSON in this format:
+            You must respond with exactly ONE JSON object per turn.
 
+            To call the tool:
             {
               "type": "tool_call",
               "name": "roll_dice",
@@ -28,14 +30,19 @@ namespace LlamaSharpTest
               }
             }
 
-            When you want to respond normally, use:
-
+            To respond normally:
             {
               "type": "final",
-              "content": "Your response to the user"
+              "content": "Your response here"
             }
 
-            Never claim a tool succeeded unless you received a successful tool result.
+            Rules:
+            - Never output text outside the JSON object.
+            - Never output more than one tool call per turn.
+            - After requesting a tool, stop generating immediately.
+            - Never invent tool results.
+            - When a tool result is provided, explain that result to the user.
+            - After receiving a tool result, respond with type "final".
             """";
     }
 }
