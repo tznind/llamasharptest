@@ -2,6 +2,9 @@
 using LLama.Common;
 using LLama.Transformers;
 using LlamaSharpTest;
+using System.Text;
+using System.Text.Json;
+using static System.Net.Mime.MediaTypeNames;
 
 string modelPath = @"C:\Users\44777\Downloads\Qwen2.5-7B-Instruct-Q4_K_M.gguf"; // change it to your own model path.
 
@@ -37,15 +40,102 @@ string userInput = Console.ReadLine() ?? "";
 
 while (userInput != "exit")
 {
+    StringBuilder sb = new StringBuilder();
+
+    int bracerParity = 0;
+    bool sawOpen = false;
+
     await foreach ( // Generate the response streamingly.
         var text
         in session.ChatAsync(
             new ChatHistory.Message(AuthorRole.User, userInput),
             inferenceParams))
     {
-        Console.ForegroundColor = ConsoleColor.White;
-        Console.Write(text);
+        bracerParity += text.Count('{');
+        bracerParity -= text.Count('}');
+
+        if(!sawOpen)
+        {
+            sawOpen = text.Contains("{");
+        }
+
+        sb.Append(text);
+
+        if(bracerParity == 0 && sawOpen)
+        {
+            break;
+        }
     }
-    Console.ForegroundColor = ConsoleColor.Green;
-    userInput = Console.ReadLine() ?? "";
+
+
+    Console.ForegroundColor = ConsoleColor.White;
+
+
+    JsonDocument doc = null;
+    try
+    {
+        doc = JsonDocument.Parse(sb.ToString());
+    }
+    catch(Exception)
+    {
+        // LLM did not output pure json
+        Console.WriteLine(sb.ToString());
+    } 
+    bool gatherUserInput = false;
+
+    if(doc?.RootElement.TryGetProperty("type",out var type) ?? false)
+    {
+        if(type.GetString() == "final")
+        {
+            if(doc.RootElement.TryGetProperty("content", out var content))
+            {
+                Console.WriteLine(content);
+            }
+            gatherUserInput = true;
+
+        }
+        else if(type.GetString()=="tool_call")
+        {
+            var call = doc.RootElement.Deserialize<ToolCall>(new JsonSerializerOptions()
+            {
+                PropertyNameCaseInsensitive = true
+            });
+
+
+            if(call?.Name == "roll_dice")
+            {
+                var roll = Random.Shared.Next(1, 7) +
+                Random.Shared.Next(1, 7);
+
+                var stat = call?.Arguments["stat"];
+
+                if(stat is int i)
+                {
+                    roll += i;
+                }
+                else if(stat is string str)
+                {
+                    if(int.TryParse( str, out var i2))
+                    {
+                        roll += i2;
+                    }
+                }
+
+                // TODO Set input better nd more extensibly, maybe with some json
+                userInput = "Dice rolled " + roll;
+            }
+        }
+    }
+
+    if (gatherUserInput)
+    {
+        Console.ForegroundColor = ConsoleColor.Green;
+        userInput = Console.ReadLine() ?? "";
+    }
+}
+
+class ToolCall
+{
+    public string Name { get; set; }
+    public Dictionary<string,object> Arguments { get; set; }
 }
