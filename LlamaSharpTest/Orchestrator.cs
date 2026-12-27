@@ -11,12 +11,13 @@ namespace LlamaSharpTest
     {
         private ChatSession session;
         private InferenceParams inferenceParams;
+        private readonly IModelOutput modelOutput;
 
-
-        public Orchestrator(ChatSession session, InferenceParams inferenceParams)
+        public Orchestrator(ChatSession session, InferenceParams inferenceParams, IModelOutput modelOutput)
         {
             this.session = session;
             this.inferenceParams = inferenceParams;
+            this.modelOutput = modelOutput;
         }
 
 
@@ -39,7 +40,7 @@ namespace LlamaSharpTest
             {
                 if (c is FinalOutput fo)
                 {
-                    Console.WriteLine(fo.Content);
+                    modelOutput.Output(fo.Content,"");
                 }
                 else if (c is ToolCall tc)
                 {

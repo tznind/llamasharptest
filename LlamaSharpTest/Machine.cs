@@ -1,0 +1,63 @@
+﻿using LLama;
+using LLama.Common;
+using LLama.Transformers;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Text;
+
+namespace LlamaSharpTest;
+
+internal class Machine
+{
+    IModelOutput output;
+
+    ConcurrentQueue<string> prompts = new ConcurrentQueue<string>();
+
+    public Machine(IUserInterface ui)
+    {
+        output = ui;
+        ui.PromptGenerated += (s) => prompts.Enqueue(s);
+    }
+    public async Task LoadAndRunAsync(string modelPath)
+    {
+
+        var parameters = new ModelParams(modelPath)
+        {
+            ContextSize = 1024, // The longest length of chat as memory.
+            GpuLayerCount = 5 // How many layers to offload to GPU. Please adjust it according to your GPU memory.
+        };
+
+        using var model = LLamaWeights.LoadFromFile(parameters);
+        using var context = model.CreateContext(parameters);
+        var executor = new InteractiveExecutor(context);
+
+        // Add chat histories as prompt to tell AI how to act.
+        var chatHistory = new ChatHistory();
+        chatHistory.AddMessage(AuthorRole.System, MyTooling.ModelPrompt);
+
+        ChatSession session = new(executor, chatHistory);
+
+        session.WithHistoryTransform(
+            new PromptTemplateTransformer(model, withAssistant: true)
+        );
+
+        InferenceParams inferenceParams = new InferenceParams()
+        {
+            MaxTokens = 512, // No more than 256 tokens should appear in answer. Remove it if antiprompt is enough for control.
+        };
+
+        var orchestrator = new Orchestrator(session, inferenceParams,output);
+
+        await orchestrator.RunMainLoop(() => {
+
+            while(true)
+            {
+                if (prompts.TryDequeue(out var str))
+                    return str;
+
+                Task.Delay(50).Wait();
+            }
+        });
+    }
+}
