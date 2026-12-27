@@ -8,11 +8,17 @@ namespace LlamaSharpTest
     internal class RawOutputView : View
     {
         public StringBuilder sb = new StringBuilder();
-
-        protected override bool OnDrawingText()
+        protected override void OnDrawComplete(DrawContext? context)
         {
+            base.OnDrawComplete(context);
+
             App?.Driver?.AddStr("Hello");
-            return true;
+        }
+
+        public void Append(string str)
+        {
+            sb.Append(str);
+            SetNeedsDraw();
         }
     }
 }

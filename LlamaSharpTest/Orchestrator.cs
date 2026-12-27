@@ -40,7 +40,7 @@ namespace LlamaSharpTest
             {
                 if (c is FinalOutput fo)
                 {
-                    modelOutput.Output(fo.Content,"");
+                    modelOutput.Output(fo.Content);
                 }
                 else if (c is ToolCall tc)
                 {

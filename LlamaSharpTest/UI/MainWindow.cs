@@ -8,6 +8,7 @@
 //  </auto-generated>
 // -----------------------------------------------------------------------------
 namespace LlamaSharpTest {
+    using LLama.Native;
     using Terminal.Gui;
     using Terminal.Gui.Drivers;
     using Terminal.Gui.ViewBase;
@@ -26,8 +27,8 @@ namespace LlamaSharpTest {
                 Visible = false
             };
 
-            gameOutputMenuItem.Accepted += (s, e) => SwitchToGame();
-            rawOutputMenuItem.Accepted += (s, e) => SwitchToRaw();
+            gameOutputMenuItem.Activated += (s, e) => SwitchToGame();
+            rawOutputMenuItem.Activated += (s, e) => SwitchToRaw();
 
             tbPrompt.KeyUp += (s, e) =>
             {
@@ -43,12 +44,17 @@ namespace LlamaSharpTest {
 
         public event Action<string> PromptGenerated;
 
-        public void Output(string gameOutput, string rawOutput)
+        public void Output(string gameOutput)
         {
             App.Invoke(() =>
             {
                 eOut.Text = gameOutput;
             });
+        }
+
+        public void OutputLlamaLog(LLamaLogLevel level, string message)
+        {
+            raw.Append($"[{level}]:{message}");
         }
 
         private void SwitchToGame()
