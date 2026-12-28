@@ -40,12 +40,14 @@ namespace LlamaSharpTest {
                 }
             };
 
+            saveMenuItem.Activated += (s, e) => Save?.Invoke();
             exitMenuItem.Activated += (s, e) => App.RequestStop();
 
             Add(raw);
         }
 
         public event Action<string> PromptGenerated;
+        public event Action Save;
 
         public void Output(string gameOutput)
         {

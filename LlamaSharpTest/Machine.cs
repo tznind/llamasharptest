@@ -14,11 +14,13 @@ internal class Machine
     IModelOutput output;
 
     ConcurrentQueue<string> prompts = new ConcurrentQueue<string>();
+    private ChatSession _session;
 
     public Machine(IUserInterface ui)
     {
         output = ui;
         ui.PromptGenerated += (s) => prompts.Enqueue(s);
+        ui.Save += () => { _session?.SaveSession("out.txt"); };
     }
     public async Task LoadAndRunAsync(string modelPath)
     {
@@ -43,6 +45,7 @@ internal class Machine
         chatHistory.AddMessage(AuthorRole.System, MyTooling.ModelPrompt);
 
         ChatSession session = new(executor, chatHistory);
+        _session = session;
 
         session.WithHistoryTransform(
             new PromptTemplateTransformer(model, withAssistant: true)
@@ -52,6 +55,7 @@ internal class Machine
         {
             MaxTokens = 512, // No more than 256 tokens should appear in answer. Remove it if antiprompt is enough for control.
         };
+
 
         var orchestrator = new Orchestrator(session, inferenceParams,output);
 
