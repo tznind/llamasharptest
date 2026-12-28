@@ -10,8 +10,11 @@
 namespace LlamaSharpTest {
     using LLama.Native;
     using Terminal.Gui;
+    using Terminal.Gui.App;
     using Terminal.Gui.Drivers;
+    using Terminal.Gui.Input;
     using Terminal.Gui.ViewBase;
+    using Terminal.Gui.Views;
     using static LLama.Common.ChatHistory;
 
     public partial class MainWindow : IUserInterface {
@@ -40,14 +43,54 @@ namespace LlamaSharpTest {
                 }
             };
 
-            saveMenuItem.Activated += (s, e) => Save?.Invoke();
+            saveMenuItem.Activated += RunSave;
+            loadMenuItem.Activated += RunLoad;
+
             exitMenuItem.Activated += (s, e) => App.RequestStop();
 
             Add(raw);
         }
 
+        private void RunLoad(object sender, EventArgs<ICommandContext> e)
+        {
+            var fd = new FileDialog();
+            fd.OpenMode = OpenMode.Directory;
+            fd.MustExist = true;
+            fd.AllowsMultipleSelection = false;
+
+            App.Run(fd);
+
+            var path = fd.Result.FirstOrDefault();
+
+            if(string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+            {
+                return;
+            }
+
+            Load?.Invoke(path);
+        }
+
+        private void RunSave(object sender, EventArgs<ICommandContext> e)
+        {
+            var fd = new FileDialog();
+            fd.OpenMode = OpenMode.Directory;
+            fd.AllowsMultipleSelection = false;
+
+            App.Run(fd);
+
+            var path = fd.Result.FirstOrDefault();
+
+            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+            {
+                return;
+            }
+
+            Save?.Invoke(path);
+        }
+
         public event Action<string> PromptGenerated;
-        public event Action Save;
+        public event Action<string> Save;
+        public event Action<string> Load;
 
         public void Output(string gameOutput)
         {

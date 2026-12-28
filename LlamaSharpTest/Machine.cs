@@ -20,7 +20,35 @@ internal class Machine
     {
         output = ui;
         ui.PromptGenerated += (s) => prompts.Enqueue(s);
-        ui.Save += () => { _session?.SaveSession("out.txt"); };
+        ui.Save += (dir) => {
+            _session?.SaveSession(dir);
+
+
+            // We seem to have to delete HistoryTransform.json or it won't load, file only seems to have 
+            // {"Name":"PromptTemplateTransformer","Data":{}}
+
+            var ht = Directory.GetFiles(dir, "HistoryTransform.json").FirstOrDefault();
+            if(ht != null)
+            {
+                File.Delete(ht);
+            }
+
+
+        };
+        ui.Load += (dir) => { 
+            _session?.LoadSession(dir);
+
+            // TODO: Populate with latest message
+
+            // TODO: Seems to loose json formatting prompt
+            var last = _session.History.Messages.LastOrDefault();
+
+            if(last.AuthorRole == AuthorRole.Assistant)
+            {
+                // TODO Orchestrator should handle this
+                output.Output(last.Content);
+            }
+        };
     }
     public async Task LoadAndRunAsync(string modelPath)
     {
