@@ -81,8 +81,9 @@ namespace LlamaSharpTest
                         inferenceParams))
             {
                 parser.Append(text);
-                
-                if(parser.Stop)
+                modelOutput.OutputRaw(text);
+
+                if (parser.Stop)
                 {
                     return parser.Commands;
                 }

@@ -12,6 +12,7 @@ namespace LlamaSharpTest {
     using Terminal.Gui;
     using Terminal.Gui.Drivers;
     using Terminal.Gui.ViewBase;
+    using static LLama.Common.ChatHistory;
 
     public partial class MainWindow : IUserInterface {
 
@@ -35,9 +36,11 @@ namespace LlamaSharpTest {
                 if(e.KeyCode == KeyCode.Enter)
                 {
                     PromptGenerated?.Invoke(tbPrompt.Text);
-
+                    tbPrompt.Text = "";
                 }
             };
+
+            exitMenuItem.Activated += (s, e) => App.RequestStop();
 
             Add(raw);
         }
@@ -55,6 +58,11 @@ namespace LlamaSharpTest {
         public void OutputLlamaLog(LLamaLogLevel level, string message)
         {
             raw.Append($"[{level}]:{message}");
+        }
+
+        public void OutputRaw(string text)
+        {
+            raw.Append(text);
         }
 
         private void SwitchToGame()

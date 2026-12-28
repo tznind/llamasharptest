@@ -16,9 +16,11 @@ namespace LlamaSharpTest
 
         private StringBuilder _sb = new StringBuilder();
 
+
         public void Append(string text)
         {
             _sb.Append(text);
+
             var raw = _sb.ToString();
             var start = raw.IndexOf('{');
 

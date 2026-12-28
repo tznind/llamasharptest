@@ -22,20 +22,28 @@ namespace LlamaSharpTest
             int y = 0;
             int x = 0;
 
-            var width = Math.Max(1, Frame.Width);
 
+            var render = BuildOutputMap(Math.Max(1, Frame.Width)).TakeLast(Frame.Height).ToArray();
+
+            foreach(var toRender in render)
+            {
+                AddStr(toRender);
+                Move(0, ++y);
+            }
+            return true;
+        }
+
+        private IEnumerable<string> BuildOutputMap(int width)
+        {
             foreach (var line in sb.ToString().Split('\n'))
             {
                 var segments = WordWrapStrategy.ComputeSegments(line, width, 0);
 
                 foreach (var seg in segments)
                 {
-                    AddStr(line.Substring(seg.StartOffset,seg.Length));
+                    yield return line.Substring(seg.StartOffset, seg.Length);
                 }
-                Move(0, ++y);
             }
-
-            return true;
         }
 
         public void Append(string str)

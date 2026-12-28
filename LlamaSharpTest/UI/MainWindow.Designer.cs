@@ -34,7 +34,7 @@ namespace LlamaSharpTest {
         
         private Terminal.Gui.Views.MenuBarItem fileMenu;
         
-        private Terminal.Gui.Views.MenuItem editMeMenuItem;
+        private Terminal.Gui.Views.MenuItem exitMenuItem;
         
         private Terminal.Gui.Views.MenuBarItem viewMenu;
         
@@ -106,9 +106,9 @@ namespace LlamaSharpTest {
             this.fileMenu.Title = "_File";
             this.fileMenu.Key = new Key("F9");
             this.fileMenu.BindKeyToApplication = true;
-            this.editMeMenuItem = new Terminal.Gui.Views.MenuItem();
-            this.editMeMenuItem.Title = "Edit Me";
-            this.fileMenu.PopoverMenu = new PopoverMenu([editMeMenuItem]);
+            this.exitMenuItem = new Terminal.Gui.Views.MenuItem();
+            this.exitMenuItem.Title = "Exit";
+            this.fileMenu.PopoverMenu = new PopoverMenu([exitMenuItem]);
             this.menuBar.Add(this.fileMenu);
             this.viewMenu = new Terminal.Gui.Views.MenuBarItem();
             this.viewMenu.Title = "View";
