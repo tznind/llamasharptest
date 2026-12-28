@@ -57,7 +57,10 @@ namespace LlamaSharpTest {
 
         public void OutputLlamaLog(LLamaLogLevel level, string message)
         {
-            raw.Append($"[{level}]:{message}");
+            if(level > LLamaLogLevel.Info)
+            {
+                raw.Append($"[{level}]:{message}");
+            }
         }
 
         public void OutputRaw(string text)
