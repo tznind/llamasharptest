@@ -41,9 +41,9 @@ internal class Machine
             // TODO: Populate with latest message
 
             // TODO: Seems to loose json formatting prompt
-            var last = _session.History.Messages.LastOrDefault();
+            var last = _session?.History.Messages.LastOrDefault();
 
-            if(last.AuthorRole == AuthorRole.Assistant)
+            if(last?.AuthorRole == AuthorRole.Assistant)
             {
                 // TODO Orchestrator should handle this
                 output.Output(last.Content);
