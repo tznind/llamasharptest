@@ -1,0 +1,97 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="LlamaSharpTest.FinalOutput" Collapsed="true" BaseTypeListCollapsed="true">
+    <Position X="8.75" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>FinalOutput.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="LlamaSharpTest.InputStreamParser">
+    <Position X="5.75" Y="4.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAgAgAAAAAAAAAAAAAAAAAAAAEAAQAAIAAAABAAAAA=</HashCode>
+      <FileName>InputStreamParser.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Commands" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="LlamaSharpTest.MyTooling" Collapsed="true">
+    <Position X="3.75" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAA=</HashCode>
+      <FileName>MyTooling.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="LlamaSharpTest.Orchestrator">
+    <Position X="3.75" Y="4.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAEBEAAAAAAAAAAAAQABAAAAAAIAA=</HashCode>
+      <FileName>Orchestrator.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="LlamaSharpTest.ToolCall" Collapsed="true" BaseTypeListCollapsed="true">
+    <Position X="8.75" Y="6.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAIAAAAAAAAAA=</HashCode>
+      <FileName>ToolCall.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="LlamaSharpTest.MainWindow" Collapsed="true" BaseTypeListCollapsed="true">
+    <Position X="1.25" Y="3.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>UAAAAAAIBAAABBAAIEIYAIACAAACAACAEAAEAAAAAAA=</HashCode>
+      <FileName>UI\MainWindow.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="LlamaSharpTest.RawOutputView" Collapsed="true">
+    <Position X="2.75" Y="3.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAQQAAAAAAAAACAAAAAAAAAgAAAQAAAAAAAAAAAAA=</HashCode>
+      <FileName>UI\RawOutputView.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="LlamaSharpTest.Machine">
+    <Position X="1.25" Y="4.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>ABAEAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Machine.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="output" />
+    </ShowAsAssociation>
+  </Class>
+  <Interface Name="LlamaSharpTest.ICommand" Collapsed="true">
+    <Position X="8.75" Y="5.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>InputStreamParser.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="LlamaSharpTest.IModelOutput" Collapsed="true">
+    <Position X="0.5" Y="1" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAAAAAAAAAAAAAAAAAAIAAAAAAACAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>UI\IModelOutput.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="LlamaSharpTest.IPromptGenerator" Collapsed="true">
+    <Position X="2" Y="1" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>UI\IPromptGenerator.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="LlamaSharpTest.IUserInterface" Collapsed="true">
+    <Position X="1.25" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>UI\IUserInterface.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
