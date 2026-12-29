@@ -36,7 +36,15 @@ namespace LlamaSharpTest
 
             You must respond with exactly ONE JSON object per turn, either a "final" or a "tool_call".
 
+            Never output json or '{' unless you are outputting your ONE message.
+
+            Never speak for the users character or have their character take actions they did not explicitly request, instead end your turn when they should have the opportunity to speak or interact.
+
             Never repeat what the user says, instead you should use your turn advance the plot - introduce new characters, describe the next part of the action etc.
+
+            Never repeat a phrase you have said before
+
+            Try to actively advance the plot or scene.
             """";
     }
 }
