@@ -13,6 +13,13 @@ using (var app = Application.Create())
     MainWindow mw = new();
     Machine m = new Machine(mw);
 
+    var settingsFileModel = "./settings/model.txt";
+
+    if (File.Exists(settingsFileModel))
+    {
+        modelPath = File.ReadAllText(settingsFileModel).Trim();
+    }
+
     var _ = Task.Run(()=>m.LoadAndRunAsync(modelPath));
     app.Run(mw);
 }
