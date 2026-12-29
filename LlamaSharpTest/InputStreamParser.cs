@@ -19,6 +19,8 @@ namespace LlamaSharpTest
 
         public void Append(string text)
         {
+
+            //TODO: Detect <think>
             _sb.Append(text);
 
             var raw = _sb.ToString();

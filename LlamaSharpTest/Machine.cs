@@ -55,8 +55,18 @@ internal class Machine
 
         var parameters = new ModelParams(modelPath)
         {
-            ContextSize = 65536, // The longest length of chat as memory.
-            GpuLayerCount = 2, // How many layers to offload to GPU. Please adjust it according to your GPU memory.
+            ContextSize = 262144, // The longest length of chat as memory.
+            GpuLayerCount = 20, // How many layers to offload to GPU. Please adjust it according to your GPU memory.
+
+            // Keep KV cache in system RAM instead of VRAM
+            NoKqvOffload = true,
+
+            // Reasonable processing batch sizes
+            BatchSize = 512,
+            UBatchSize = 512,
+
+            // Explicitly disable Flash Attention
+            FlashAttention = false
         };
 
         NativeLogConfig.llama_log_set((level, message) =>
