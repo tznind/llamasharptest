@@ -67,6 +67,65 @@ namespace LlamaSharpTest
                 }
             }
         }
+
+        /// <summary>
+        /// Attempt to force some kind of output out of the system
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        internal IEnumerable<ICommand> CoerceCommand()
+        {
+            var raw = _sb.ToString();
+            var start = raw.IndexOf('{');
+
+            if (start != -1)
+            {
+                raw = raw.Substring(start);
+            }
+            IEnumerable<ICommand> cmds;
+
+            if (TryParse(raw, out cmds))
+            {
+                return cmds;
+            }
+
+            // LLM is trying to output json just not succeeding
+            if(raw.Count('{') == 1)
+            {
+                // Some LLMs forget the closing curly bracer
+                if (TryParse(raw + '}', out cmds))
+                {
+                    return cmds;
+                }
+
+                // Or are in middle of outputting
+                if (TryParse(raw + "\"}", out cmds))
+                {
+                    return cmds;
+                }
+            }
+
+            // Its not json or completely mangled json, just return it verbatim
+            return [new FinalOutput(raw)];
+        }
+
+        private bool TryParse(string raw, out IEnumerable<ICommand> cmds)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(raw);
+
+                Stop = true;
+                cmds = Parse(doc);
+                return true;
+            }
+            catch (JsonException)
+            {
+                // Not complete or not valid JSON yet.
+            }
+            cmds = Enumerable.Empty<ICommand>();
+            return false;
+        }
     }
 
     public interface ICommand

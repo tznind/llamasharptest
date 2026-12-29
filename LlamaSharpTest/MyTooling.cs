@@ -35,6 +35,8 @@ namespace LlamaSharpTest
             }
 
             You must respond with exactly ONE JSON object per turn, either a "final" or a "tool_call".
+
+            Never repeat what the user says, instead you should use your turn advance the plot - introduce new characters, describe the next part of the action etc.
             """";
     }
 }

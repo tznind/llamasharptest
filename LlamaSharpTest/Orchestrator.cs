@@ -89,6 +89,9 @@ namespace LlamaSharpTest
                 }
             }
 
+            if (!parser.Commands.Any())
+                return parser.CoerceCommand();
+
             return [];
         }
     }
