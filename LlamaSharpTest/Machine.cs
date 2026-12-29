@@ -55,8 +55,8 @@ internal class Machine
 
         var parameters = new ModelParams(modelPath)
         {
-            ContextSize = 1024, // The longest length of chat as memory.
-            GpuLayerCount = 5 // How many layers to offload to GPU. Please adjust it according to your GPU memory.
+            ContextSize = 65536, // The longest length of chat as memory.
+            GpuLayerCount = 2, // How many layers to offload to GPU. Please adjust it according to your GPU memory.
         };
 
         NativeLogConfig.llama_log_set((level, message) =>
@@ -81,7 +81,11 @@ internal class Machine
 
         InferenceParams inferenceParams = new InferenceParams()
         {
-            MaxTokens = 512, // No more than 256 tokens should appear in answer. Remove it if antiprompt is enough for control.
+            MaxTokens = -1,
+            OverflowStrategy = ContextOverflowStrategy.TruncateAndReprefill,
+            ContextTruncationPercentage = 0.2f,
+            TokensKeep = 512
+
         };
 
 
