@@ -1,4 +1,5 @@
 ﻿using LLama;
+using LLama.Abstractions;
 using LLama.Common;
 using LLama.Native;
 using LLama.Transformers;
@@ -55,18 +56,24 @@ internal class Machine
 
         var parameters = new ModelParams(modelPath)
         {
-            ContextSize = 262144, // The longest length of chat as memory.
-            GpuLayerCount = 20, // How many layers to offload to GPU. Please adjust it according to your GPU memory.
+            ContextSize = 32768, // The longest length of chat as memory.
+            GpuLayerCount = 15, // How many layers to offload to GPU. Please adjust it according to your GPU memory.
 
             // Keep KV cache in system RAM instead of VRAM
-            NoKqvOffload = true,
+            NoKqvOffload = false,
 
             // Reasonable processing batch sizes
             BatchSize = 512,
             UBatchSize = 512,
 
             // Explicitly disable Flash Attention
-            FlashAttention = false
+            FlashAttention = false,
+
+            MetadataOverrides =
+            {
+                new MetadataOverride("llama.expert_used_count", 2)
+            }
+            
         };
 
         NativeLogConfig.llama_log_set((level, message) =>
@@ -85,17 +92,18 @@ internal class Machine
         ChatSession session = new(executor, chatHistory);
         _session = session;
 
+        /*
         session.WithHistoryTransform(
             new PromptTemplateTransformer(model, withAssistant: true)
-        );
+        );*/
 
         InferenceParams inferenceParams = new InferenceParams()
         {
-            MaxTokens = -1,
             OverflowStrategy = ContextOverflowStrategy.TruncateAndReprefill,
             ContextTruncationPercentage = 0.2f,
-            TokensKeep = 512
-
+            TokensKeep = 512,
+            MaxTokens = 1024,
+            AntiPrompts = ["User:"],
         };
 
 
