@@ -34,7 +34,7 @@ namespace LlamaSharpTest.Database
                 };
             }
 
-            var k = tc.Arguments.GetValueOrDefault("key") as string;
+            var k = tc.GetStringArgumentOrNull("key");
 
             if (string.IsNullOrWhiteSpace(k))
             {
@@ -67,7 +67,7 @@ namespace LlamaSharpTest.Database
 
             if (tc.Name == "set")
             {
-                var val = tc.Arguments.GetValueOrDefault("value") as string;
+                var val = tc.GetStringArgumentOrNull("value");
 
                 if (string.IsNullOrWhiteSpace(val))
                 {

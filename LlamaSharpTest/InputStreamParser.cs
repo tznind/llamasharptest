@@ -29,6 +29,9 @@ namespace LlamaSharpTest
             if(start != -1)
             {
                 raw = raw.Substring(start);
+
+                // TODO: we can do better than this with a state machine and likely get rid of coerce commands entirely
+                raw = raw.Replace("\\", "");
             }
 
             try
