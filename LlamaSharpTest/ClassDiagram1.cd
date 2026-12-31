@@ -11,7 +11,7 @@
   <Class Name="LlamaSharpTest.InputStreamParser">
     <Position X="5.75" Y="4.5" Width="1.75" />
     <TypeIdentifier>
-      <HashCode>AAAgAgAAAAAAAAAAAAAAAAAAAAEAAQAAIAAAABAAAAA=</HashCode>
+      <HashCode>AIAgAgAAAAAAAAAAAAAAAAAAAAEAAQCAIAAAABAAAAA=</HashCode>
       <FileName>InputStreamParser.cs</FileName>
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
@@ -28,14 +28,17 @@
   <Class Name="LlamaSharpTest.Orchestrator">
     <Position X="3.75" Y="4.5" Width="1.75" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAEBEAAAAAAAAAAAAQABAAAAAAIAA=</HashCode>
+      <HashCode>AAAAAAAAAAAAAAAAEBEAAAAAAAAAAABQABAAAAAAIAA=</HashCode>
       <FileName>Orchestrator.cs</FileName>
     </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Field Name="handlers" />
+    </ShowAsCollectionAssociation>
   </Class>
   <Class Name="LlamaSharpTest.ToolCall" Collapsed="true" BaseTypeListCollapsed="true">
     <Position X="8.75" Y="6.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAIAAAAAAAAAA=</HashCode>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAIAAAAAAAAAg=</HashCode>
       <FileName>ToolCall.cs</FileName>
     </TypeIdentifier>
     <Lollipop Position="0.2" />
@@ -43,7 +46,7 @@
   <Class Name="LlamaSharpTest.MainWindow" Collapsed="true" BaseTypeListCollapsed="true">
     <Position X="1.25" Y="3.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>UAAAAAAIBAAABBAAIEIYAIACAAACAACAEAAEAAAAAAA=</HashCode>
+      <HashCode>UAAAgIAIRAAABBAAIEIYAIACAABCAACAEAAEAAAAAAA=</HashCode>
       <FileName>UI\MainWindow.cs</FileName>
     </TypeIdentifier>
     <Lollipop Position="0.2" />
@@ -57,13 +60,50 @@
   </Class>
   <Class Name="LlamaSharpTest.Machine">
     <Position X="1.25" Y="4.5" Width="2.25" />
+    <Members>
+      <Field Name="db" Hidden="true" />
+    </Members>
     <TypeIdentifier>
-      <HashCode>ABAEAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAA=</HashCode>
+      <HashCode>ABAEAAAAAAAQAAAAAAAAAAAACAAAAAAgAAAAAAAAAAA=</HashCode>
       <FileName>Machine.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
       <Field Name="output" />
+      <Field Name="db" />
     </ShowAsAssociation>
+  </Class>
+  <Class Name="LlamaSharpTest.Database.MyDatabase">
+    <Position X="12" Y="9.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAgEAIACAAQAAAAAAAAAAAAAAAAAAAAAAAAQAAEAAA=</HashCode>
+      <FileName>Database\MyDatabase.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="LlamaSharpTest.Database.DbToolCallHandler" Collapsed="true">
+    <Position X="8.75" Y="9.25" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAQIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Database\DbToolCallHandler.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="db" />
+    </ShowAsAssociation>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="LlamaSharpTest.DiceRollTool" Collapsed="true">
+    <Position X="8.75" Y="10.25" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DiceRollTool.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Class Name="LlamaSharpTest.ToolCallResult" Collapsed="true">
+    <Position X="10.25" Y="6.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAIAAAAAA=</HashCode>
+      <FileName>ToolCall.cs</FileName>
+    </TypeIdentifier>
   </Class>
   <Interface Name="LlamaSharpTest.ICommand" Collapsed="true">
     <Position X="8.75" Y="5.25" Width="1.5" />
@@ -89,8 +129,15 @@
   <Interface Name="LlamaSharpTest.IUserInterface" Collapsed="true">
     <Position X="1.25" Y="2" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <HashCode>AAAAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
       <FileName>UI\IUserInterface.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Interface Name="LlamaSharpTest.Database.IToolCallHandler" Collapsed="true">
+    <Position X="8.75" Y="8.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Database\IToolCallHandler.cs</FileName>
     </TypeIdentifier>
   </Interface>
   <Font Name="Segoe UI" Size="9" />
