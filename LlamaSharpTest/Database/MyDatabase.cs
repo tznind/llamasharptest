@@ -1,8 +1,10 @@
-﻿using System;
+﻿using Microsoft.Data.Sqlite;
+using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Diagnostics;
 using System.Text;
-using Microsoft.Data.Sqlite;
+using Terminal.Gui.Input;
 
 namespace LlamaSharpTest.Database
 {
@@ -24,6 +26,26 @@ namespace LlamaSharpTest.Database
                 """;
 
             command.ExecuteNonQuery();
+        }
+
+        public async IAsyncEnumerable<string> ListKeysAsync()
+        {
+            using var connection = new SqliteConnection($"Data Source={db}");
+
+            connection.Open();
+
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                                    SELECT key
+                                    FROM kvp
+                                """;
+
+            using var r = await command.ExecuteReaderAsync();
+
+            while(await r.NextResultAsync())
+            {
+                yield return r.GetString("key");
+            }
         }
 
         public async Task<string?> GetValueAsync(string key)
@@ -93,6 +115,9 @@ namespace LlamaSharpTest.Database
             v = await GetValueAsync("test");
             Debug.Assert(v == "hello2", "Upsert failed to set value correctly");
 
+
+            var keys = ListKeysAsync();
+            Debug.Assert(await keys.ContainsAsync("test"), "List keys failed to find test key");
 
             await DeleteValueAsync("test");
             v = await GetValueAsync("test");
