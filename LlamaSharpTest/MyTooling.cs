@@ -40,6 +40,27 @@ namespace LlamaSharpTest
             Arguments:
             - stat: Integer between -2 and +3.
 
+            get:
+            Gets stored information.
+            Arguments:
+            - key: name of key to get.
+            
+            set:
+            Stores information under a specific key.
+            Arguments:
+            - key: name of key to set.
+            - value: value to save.
+
+            delete:
+            Deletes stored information under the specific key.
+            Arguments:
+            - key: name of key to delete.
+            
+            list:
+            Lists the key names of all stored information.
+            Arguments:
+            None
+
             Only roll dice when an action has a meaningful uncertain outcome. Do not roll for trivial actions or predetermined events.
 
             ## GAMEPLAY RULES
