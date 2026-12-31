@@ -1,5 +1,6 @@
 ﻿using LLama;
 using LLama.Common;
+using LlamaSharpTest.Database;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,12 +13,14 @@ namespace LlamaSharpTest
         private ChatSession session;
         private InferenceParams inferenceParams;
         private readonly IModelOutput modelOutput;
+        private readonly IToolCallHandler[] handlers;
 
-        public Orchestrator(ChatSession session, InferenceParams inferenceParams, IModelOutput modelOutput)
+        public Orchestrator(ChatSession session, InferenceParams inferenceParams, IModelOutput modelOutput, IToolCallHandler[] handlers)
         {
             this.session = session;
             this.inferenceParams = inferenceParams;
             this.modelOutput = modelOutput;
+            this.handlers = handlers;
         }
 
 
@@ -44,28 +47,27 @@ namespace LlamaSharpTest
                 }
                 else if (c is ToolCall tc)
                 {
-                    if (tc?.Name == "roll_dice")
+                    var handler = handlers.FirstOrDefault(t => t.IsSupportedToolCall(tc));
+
+                    if(handler != null)
                     {
-                        var roll = Random.Shared.Next(1, 7) +
-                        Random.Shared.Next(1, 7);
-
-                        var stat = tc?.Arguments["stat"];
-
-                        if (stat is int i)
+                        try
                         {
-                            roll += i;
-                        }
-                        else if (stat is string str)
-                        {
-                            if (int.TryParse(str, out var i2))
-                            {
-                                roll += i2;
-                            }
-                        }
+                            var result = await handler.ProcessAsync(tc);
+                            
+                            var resultJson = JsonSerializer.Serialize(result);
 
-                        var followon = await ProcessRequest(new ChatHistory.Message(AuthorRole.User,
-                            $"Tool result from roll_dice: {{\"roll\": {roll}}}"));
-                        await HandleCommands(followon);
+                            var followon = await ProcessRequest(new ChatHistory.Message(AuthorRole.User,
+                                $"Tool result from {tc.Name}: {resultJson}"));
+                            await HandleCommands(followon);
+                        }
+                        catch(Exception ex)
+                        {
+                            var followon = await ProcessRequest(new ChatHistory.Message(AuthorRole.User,
+                                $"Tool call {tc.Name} failed: {ex.Message}"));
+                            await HandleCommands(followon);
+
+                        }
                     }
                 }
             }

@@ -58,7 +58,7 @@ internal class Machine
     }
     public async Task LoadAndRunAsync(string modelPath)
     {
-        db.VerifyCrud();
+        await db.VerifyCrud();
 
         var parameters = new ModelParams(modelPath)
         {
@@ -112,8 +112,11 @@ internal class Machine
             AntiPrompts = ["User:"],
         };
 
-
-        var orchestrator = new Orchestrator(session, inferenceParams,output);
+        var orchestrator = new Orchestrator(session, inferenceParams,output,
+            [
+                new DbToolCallHandler(db),
+                new DiceRollTool()
+            ]);
 
         await orchestrator.RunMainLoop(() => {
 
