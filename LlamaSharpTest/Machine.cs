@@ -3,6 +3,7 @@ using LLama.Abstractions;
 using LLama.Common;
 using LLama.Native;
 using LLama.Transformers;
+using LlamaSharpTest.Database;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -17,8 +18,12 @@ internal class Machine
     ConcurrentQueue<string> prompts = new ConcurrentQueue<string>();
     private ChatSession _session;
 
+    private readonly MyDatabase db = new MyDatabase();
+
     public Machine(IUserInterface ui)
     {
+        db.Setup();
+
         output = ui;
         ui.PromptGenerated += (s) => prompts.Enqueue(s);
         ui.Save += (dir) => {
@@ -53,6 +58,7 @@ internal class Machine
     }
     public async Task LoadAndRunAsync(string modelPath)
     {
+        db.VerifyCrud();
 
         var parameters = new ModelParams(modelPath)
         {
@@ -102,7 +108,7 @@ internal class Machine
             OverflowStrategy = ContextOverflowStrategy.TruncateAndReprefill,
             ContextTruncationPercentage = 0.2f,
             TokensKeep = 512,
-            MaxTokens = 1024,
+            MaxTokens = 128,
             AntiPrompts = ["User:"],
         };
 
