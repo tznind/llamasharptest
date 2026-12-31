@@ -42,7 +42,7 @@ namespace LlamaSharpTest.Database
 
             using var r = await command.ExecuteReaderAsync();
 
-            while(await r.NextResultAsync())
+            while(await r.ReadAsync())
             {
                 yield return r.GetString("key");
             }
@@ -115,9 +115,8 @@ namespace LlamaSharpTest.Database
             v = await GetValueAsync("test");
             Debug.Assert(v == "hello2", "Upsert failed to set value correctly");
 
-
-            var keys = ListKeysAsync();
-            Debug.Assert(await keys.ContainsAsync("test"), "List keys failed to find test key");
+            var keys = await ListKeysAsync().ToArrayAsync();
+            Debug.Assert( keys.Contains("test"), "List keys failed to find test key");
 
             await DeleteValueAsync("test");
             v = await GetValueAsync("test");
