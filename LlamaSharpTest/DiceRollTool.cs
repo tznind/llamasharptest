@@ -5,6 +5,14 @@ namespace LlamaSharpTest
 {
     internal class DiceRollTool : IToolCallHandler
     {
+        public string GetSchemas()
+        {
+
+            return """
+                {"name":"roll_dice","description":"Roll 2 six sided dice and add the modifier","parameters":{"type":"object","properties":{"modifier":{"type":"string"}},"required":["modifier"]}}
+               """;
+        }
+
         public bool IsSupportedToolCall(ToolCall tc)
         {
 

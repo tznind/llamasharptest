@@ -2,8 +2,11 @@
 using LLama.Abstractions;
 using LLama.Common;
 using LLama.Native;
+using LLama.Transformers;
 using LlamaSharpTest.Database;
 using System.Collections.Concurrent;
+using System.Reflection;
+using System.Text;
 
 namespace LlamaSharpTest;
 
@@ -63,6 +66,11 @@ internal class Machine
 
     public async Task LoadAndRunAsync(string modelPath)
     {
+        IToolCallHandler[] tools = [
+                new DbToolCallHandler(db),
+                new DiceRollTool()
+            ];
+
         await db.VerifyCrud();
 
         var parameters = new ModelParams(modelPath)
@@ -98,15 +106,31 @@ internal class Machine
 
         // Add chat histories as prompt to tell AI how to act.
         var chatHistory = new ChatHistory();
-        chatHistory.AddMessage(AuthorRole.System, MyTooling.ModelPrompt);
+
+        if(modelPath.Contains("qwen",StringComparison.InvariantCultureIgnoreCase))
+        {
+            chatHistory.AddMessage(AuthorRole.System, MyTooling.GetModelPromptQwen(tools));
+        }
 
         ChatSession session = new(executor, chatHistory);
         _session = session;
 
+        var template = new LLamaTemplate(model.NativeHandle);
+
         /*
+        var custom = typeof(LLamaTemplate).GetField("_customTemplate", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        if(custom != null)
+        {
+            var byteArray = custom.GetValue(template);
+
+
+            var str = Encoding.UTF8.GetString((byte[])byteArray);
+        }*/
+
         session.WithHistoryTransform(
             new PromptTemplateTransformer(model, withAssistant: true)
-        );*/
+        );
 
         InferenceParams inferenceParams = new InferenceParams()
         {
@@ -117,11 +141,7 @@ internal class Machine
             AntiPrompts = ["User:"],
         };
 
-        _orchestrator = new Orchestrator(session, inferenceParams,output,
-            [
-                new DbToolCallHandler(db),
-                new DiceRollTool()
-            ]);
+        _orchestrator = new Orchestrator(session, inferenceParams,output,tools);
 
         await _orchestrator.RunMainLoop(() => {
 

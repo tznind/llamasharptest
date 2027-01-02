@@ -13,6 +13,17 @@ namespace LlamaSharpTest.Database
         {
             this.db = db;
         }
+
+        public string GetSchemas()
+        {
+            return """
+                   {"name":"list","description":"Get the key names of stored information, e.g. background, character etc.","parameters":{"type":"object","properties":{}}}
+                   {"name":"get","description":"Get the value of a specific key","parameters":{"type":"object","properties":{"key":{"type":"string"}},"required":["key"]}}
+                   {"name":"set","description":"Update or create a key with the provided value","parameters":{"type":"object","properties":{"key":{"type":"string"},"value":{"type":"string"}},"required":["key","value"]}}
+                   {"name":"delete","description":"Delete a key","parameters":{"type":"object","properties":{"key":{"type":"string"}},"required":["key"]}}
+                   """;
+        }
+
         public bool IsSupportedToolCall(ToolCall tc)
         {
             return tc.Name == "get" ||
