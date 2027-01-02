@@ -20,7 +20,8 @@ namespace LlamaSharpTest {
     public partial class MainWindow : IUserInterface {
 
         private readonly RawOutputView raw;
-        
+
+        bool paused = false;
 
         public MainWindow() {
             InitializeComponent();
@@ -35,12 +36,27 @@ namespace LlamaSharpTest {
             gameOutputMenuItem.Activated += (s, e) => SwitchToGame();
             rawOutputMenuItem.Activated += (s, e) => SwitchToRaw();
             
-            tbPrompt.KeyUp += (s, e) =>
+            tbPrompt.KeyDown += (s, e) =>
             {
                 if(e.KeyCode == KeyCode.Enter)
                 {
                     PromptGenerated?.Invoke(tbPrompt.Text);
                     tbPrompt.Text = "";
+                    e.Handled = true;
+                }
+            };
+
+            tbPrompt.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == KeyCode.Tab)
+                {
+                    App.Navigation.AdvanceFocus(NavigationDirection.Forward,null);
+                    e.Handled = true;
+                }
+                if (e == Key.Tab.WithShift)
+                {
+                    App.Navigation.AdvanceFocus(NavigationDirection.Backward, null);
+                    e.Handled = true;
                 }
             };
 
@@ -49,14 +65,37 @@ namespace LlamaSharpTest {
 
             exitMenuItem.Activated += (s, e) => App.RequestStop();
 
-
+            eOut.TabStop = TabBehavior.NoStop;
 
             //TODO: Should be an option in TerminalGuiDesigner
+            /*
             btnPausePlay.NoDecorations = true;
             btnStop.NoDecorations = true;
+            */
+
             SetControlsVisible(false);
 
+            btnPausePlay.Accepted += BtnPausePlay_Accepted;
+
             Add(raw);
+        }
+
+
+        private void BtnPausePlay_Accepted(object sender, CommandEventArgs e)
+        {
+            if(paused)
+            {
+                Resume?.Invoke();
+                btnPausePlay.Text = "⏸︎";
+            }
+            else
+            {
+                // Oddly theres no ▶ with the implicit rounded bordered button, lets just go with ff even though its not really right
+                Pause?.Invoke();
+                btnPausePlay.Text = "⏩︎";
+            }
+
+            paused = !paused;
         }
 
         private void RunLoad(object sender, EventArgs<ICommandContext> e)
