@@ -76,10 +76,14 @@ namespace LlamaSharpTest {
             SetControlsVisible(false);
 
             btnPausePlay.Accepted += BtnPausePlay_Accepted;
-
+            btnStop.Accepted += BtnStop_Accepted;
             Add(raw);
         }
 
+        private void BtnStop_Accepted(object sender, CommandEventArgs e)
+        {
+            Stop?.Invoke();
+        }
 
         private void BtnPausePlay_Accepted(object sender, CommandEventArgs e)
         {

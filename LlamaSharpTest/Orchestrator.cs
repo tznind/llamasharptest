@@ -15,6 +15,9 @@ namespace LlamaSharpTest
         private readonly IModelOutput modelOutput;
         private readonly IToolCallHandler[] handlers;
 
+        public bool Pause;
+        public bool Stop;
+
         public Orchestrator(ChatSession session, InferenceParams inferenceParams, IModelOutput modelOutput, IToolCallHandler[] handlers)
         {
             this.session = session;
@@ -34,6 +37,9 @@ namespace LlamaSharpTest
                 var commands = await ProcessRequest(new ChatHistory.Message(AuthorRole.User, userInput));
                 await HandleCommands(commands);
                 modelOutput.Stopped();
+
+                Stop = false;
+                Pause = false;
 
                 userInput = getInput();
             }
@@ -84,6 +90,16 @@ namespace LlamaSharpTest
                     in session.ChatAsync(message,
                         inferenceParams))
             {
+                if(Stop)
+                {
+                    break;
+                }
+
+                while(Pause)
+                {
+                    await Task.Delay(100);
+                }
+
                 parser.Append(text);
                 modelOutput.OutputRaw(text);
 

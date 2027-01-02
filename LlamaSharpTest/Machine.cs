@@ -13,7 +13,7 @@ internal class Machine
 
     ConcurrentQueue<string> prompts = new ConcurrentQueue<string>();
     private ChatSession _session;
-
+    private Orchestrator? _orchestrator;
     private readonly MyDatabase db = new MyDatabase();
 
     public Machine(IUserInterface ui)
@@ -22,36 +22,45 @@ internal class Machine
 
         output = ui;
         ui.PromptGenerated += (s) => prompts.Enqueue(s);
-        ui.Save += (dir) => {
-            _session?.SaveSession(dir);
+        ui.Save += Save;
+        ui.Load += Load;
 
-
-            // We seem to have to delete HistoryTransform.json or it won't load, file only seems to have 
-            // {"Name":"PromptTemplateTransformer","Data":{}}
-
-            var ht = Directory.GetFiles(dir, "HistoryTransform.json").FirstOrDefault();
-            if(ht != null)
-            {
-                File.Delete(ht);
-            }
-
-
-        };
-        ui.Load += (dir) => { 
-            _session?.LoadSession(dir);
-
-            // TODO: Populate with latest message
-
-            // TODO: Seems to loose json formatting prompt
-            var last = _session?.History.Messages.LastOrDefault();
-
-            if(last?.AuthorRole == AuthorRole.Assistant)
-            {
-                // TODO Orchestrator should handle this
-                output.Output(last.Content);
-            }
-        };
+        ui.Pause += () => { _orchestrator?.Pause = true; };
+        ui.Resume += () => { _orchestrator?.Pause = false; };
+        ui.Stop += () => { _orchestrator?.Stop = true; };
     }
+
+    private void Load(string dir)
+    {
+        _session?.LoadSession(dir);
+
+        // TODO: Populate with latest message
+
+        // TODO: Seems to loose json formatting prompt
+        var last = _session?.History.Messages.LastOrDefault();
+
+        if (last?.AuthorRole == AuthorRole.Assistant)
+        {
+            // TODO Orchestrator should handle this
+            output.Output(last.Content);
+        }
+    }
+
+    private void Save(string dir)
+    {
+        _session?.SaveSession(dir);
+
+
+        // We seem to have to delete HistoryTransform.json or it won't load, file only seems to have 
+        // {"Name":"PromptTemplateTransformer","Data":{}}
+
+        var ht = Directory.GetFiles(dir, "HistoryTransform.json").FirstOrDefault();
+        if (ht != null)
+        {
+            File.Delete(ht);
+        }
+    }
+
     public async Task LoadAndRunAsync(string modelPath)
     {
         await db.VerifyCrud();
@@ -108,13 +117,13 @@ internal class Machine
             AntiPrompts = ["User:"],
         };
 
-        var orchestrator = new Orchestrator(session, inferenceParams,output,
+        _orchestrator = new Orchestrator(session, inferenceParams,output,
             [
                 new DbToolCallHandler(db),
                 new DiceRollTool()
             ]);
 
-        await orchestrator.RunMainLoop(() => {
+        await _orchestrator.RunMainLoop(() => {
 
             while(true)
             {
