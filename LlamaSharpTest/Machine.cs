@@ -2,12 +2,8 @@
 using LLama.Abstractions;
 using LLama.Common;
 using LLama.Native;
-using LLama.Transformers;
 using LlamaSharpTest.Database;
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Text;
 
 namespace LlamaSharpTest;
 
@@ -62,7 +58,7 @@ internal class Machine
 
         var parameters = new ModelParams(modelPath)
         {
-            ContextSize = 32768, // The longest length of chat as memory.
+            ContextSize = 64768, // The longest length of chat as memory.
             GpuLayerCount = 15, // How many layers to offload to GPU. Please adjust it according to your GPU memory.
 
             // Keep KV cache in system RAM instead of VRAM
@@ -108,7 +104,7 @@ internal class Machine
             OverflowStrategy = ContextOverflowStrategy.TruncateAndReprefill,
             ContextTruncationPercentage = 0.2f,
             TokensKeep = 512,
-            MaxTokens = 128,
+            MaxTokens = -1,
             AntiPrompts = ["User:"],
         };
 

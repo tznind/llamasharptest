@@ -28,7 +28,13 @@ namespace LlamaSharpTest {
         
         private Terminal.Gui.Views.Label label;
         
-        private Terminal.Gui.Views.TextField tbPrompt;
+        private Terminal.Gui.Editor.Editor tbPrompt;
+        
+        private Terminal.Gui.Views.SpinnerView spinnerView;
+        
+        private Terminal.Gui.Views.Button btnPausePlay;
+        
+        private Terminal.Gui.Views.Button btnStop;
         
         private Terminal.Gui.Views.MenuBar menuBar;
         
@@ -48,7 +54,10 @@ namespace LlamaSharpTest {
         
         private void InitializeComponent() {
             this.menuBar = new Terminal.Gui.Views.MenuBar();
-            this.tbPrompt = new Terminal.Gui.Views.TextField();
+            this.btnStop = new Terminal.Gui.Views.Button();
+            this.btnPausePlay = new Terminal.Gui.Views.Button();
+            this.spinnerView = new Terminal.Gui.Views.SpinnerView();
+            this.tbPrompt = new Terminal.Gui.Editor.Editor();
             this.label = new Terminal.Gui.Views.Label();
             this.eOut = new Terminal.Gui.Editor.Editor();
             this.Width = Dim.Fill(0);
@@ -85,18 +94,56 @@ namespace LlamaSharpTest {
             this.label.Text = "Prompt:";
             this.label.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
             this.Add(this.label);
-            this.tbPrompt.Width = Dim.Fill(0);
+            this.tbPrompt.Width = Dim.Fill(12);
             this.tbPrompt.Height = 1;
             this.tbPrompt.X = Pos.Right(label);
             this.tbPrompt.Y = Pos.AnchorEnd(1);
             this.tbPrompt.Visible = true;
             this.tbPrompt.CanFocus = true;
             this.tbPrompt.ShadowStyle = null;
-            this.tbPrompt.Secret = false;
+            this.tbPrompt.Multiline = true;
+            this.tbPrompt.WordWrap = false;
             this.tbPrompt.Data = "tbPrompt";
             this.tbPrompt.Text = "";
             this.tbPrompt.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
             this.Add(this.tbPrompt);
+            this.spinnerView.Width = 1;
+            this.spinnerView.Height = 1;
+            this.spinnerView.X = Pos.Right(tbPrompt);
+            this.spinnerView.Y = Pos.AnchorEnd(1);
+            this.spinnerView.Visible = true;
+            this.spinnerView.CanFocus = false;
+            this.spinnerView.ShadowStyle = null;
+            this.spinnerView.AutoSpin = true;
+            this.spinnerView.Style = new Terminal.Gui.Views.SpinnerStyle.Line();
+            this.spinnerView.Data = "spinnerView";
+            this.spinnerView.Text = "";
+            this.spinnerView.TextAlignment = Terminal.Gui.ViewBase.Alignment.Start;
+            this.Add(this.spinnerView);
+            this.btnPausePlay.Width = Dim.Auto();
+            this.btnPausePlay.Height = Dim.Auto();
+            this.btnPausePlay.X = Pos.Right(spinnerView);
+            this.btnPausePlay.Y = Pos.AnchorEnd(1);
+            this.btnPausePlay.Visible = true;
+            this.btnPausePlay.CanFocus = true;
+            this.btnPausePlay.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.None;
+            this.btnPausePlay.Data = "btnPausePlay";
+            this.btnPausePlay.Text = "⏸︎";
+            this.btnPausePlay.TextAlignment = Terminal.Gui.ViewBase.Alignment.Center;
+            this.btnPausePlay.IsDefault = false;
+            this.Add(this.btnPausePlay);
+            this.btnStop.Width = Dim.Auto();
+            this.btnStop.Height = Dim.Auto();
+            this.btnStop.X = Pos.Right(btnPausePlay);
+            this.btnStop.Y = Pos.AnchorEnd(1);
+            this.btnStop.Visible = true;
+            this.btnStop.CanFocus = true;
+            this.btnStop.ShadowStyle = Terminal.Gui.ViewBase.ShadowStyles.None;
+            this.btnStop.Data = "btnStop";
+            this.btnStop.Text = "⏹︎";
+            this.btnStop.TextAlignment = Terminal.Gui.ViewBase.Alignment.Center;
+            this.btnStop.IsDefault = false;
+            this.Add(this.btnStop);
             this.menuBar.Width = Dim.Fill(0);
             this.menuBar.Height = Dim.Auto();
             this.menuBar.X = 0;

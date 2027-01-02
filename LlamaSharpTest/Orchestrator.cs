@@ -30,8 +30,10 @@ namespace LlamaSharpTest
 
             while (userInput != "exit")
             {
+                modelOutput.Started();
                 var commands = await ProcessRequest(new ChatHistory.Message(AuthorRole.User, userInput));
                 await HandleCommands(commands);
+                modelOutput.Stopped();
 
                 userInput = getInput();
             }

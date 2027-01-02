@@ -20,6 +20,7 @@ namespace LlamaSharpTest {
     public partial class MainWindow : IUserInterface {
 
         private readonly RawOutputView raw;
+        
 
         public MainWindow() {
             InitializeComponent();
@@ -33,7 +34,7 @@ namespace LlamaSharpTest {
 
             gameOutputMenuItem.Activated += (s, e) => SwitchToGame();
             rawOutputMenuItem.Activated += (s, e) => SwitchToRaw();
-
+            
             tbPrompt.KeyUp += (s, e) =>
             {
                 if(e.KeyCode == KeyCode.Enter)
@@ -47,6 +48,13 @@ namespace LlamaSharpTest {
             loadMenuItem.Activated += RunLoad;
 
             exitMenuItem.Activated += (s, e) => App.RequestStop();
+
+
+
+            //TODO: Should be an option in TerminalGuiDesigner
+            btnPausePlay.NoDecorations = true;
+            btnStop.NoDecorations = true;
+            SetControlsVisible(false);
 
             Add(raw);
         }
@@ -91,6 +99,9 @@ namespace LlamaSharpTest {
         public event Action<string> PromptGenerated;
         public event Action<string> Save;
         public event Action<string> Load;
+        public event Action Pause;
+        public event Action Resume;
+        public event Action Stop;
 
         public void Output(string gameOutput)
         {
@@ -124,5 +135,26 @@ namespace LlamaSharpTest {
             eOut.Visible = false;
             raw.Visible = true;
         }
+
+        public void Started()
+        {
+            App.Invoke(() => {
+                SetControlsVisible(true);
+            });
+        }
+
+        public void Stopped()
+        {
+            App.Invoke(() => {
+                SetControlsVisible(false);
+            });
+        }
+        private void SetControlsVisible(bool v)
+        {
+            spinnerView.Visible = v;
+            btnPausePlay.Visible = v;
+            btnStop.Visible = v;
+        }
+
     }
 }
